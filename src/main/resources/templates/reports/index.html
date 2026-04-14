@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - IMS</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5.3 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="layout-wrapper">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-logo">
+                <h4><i class="bi bi-box-seam"></i> IMS<span class="accent-dot">.</span></h4>
+            </div>
+
+            <div class="sidebar-nav">
+                <div class="sidebar-section-label">Main Menu</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" th:href="@{/dashboard}">
+                            <i class="bi bi-grid"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" th:href="@{/products/}">
+                            <i class="bi bi-box"></i> Products
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" th:href="@{/suppliers/}">
+                            <i class="bi bi-truck"></i> Suppliers
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="sidebar-section-label">Transactions</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" th:href="@{/sales/}">
+                            <i class="bi bi-cart-plus"></i> Sales
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" th:href="@{/purchases/}">
+                            <i class="bi bi-bag"></i> Purchases
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="sidebar-section-label">Monitoring</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" th:href="@{/stock/alerts}">
+                            <i class="bi bi-bell"></i> Stock Alerts
+                            <span th:if="${lowStockCount != null and lowStockCount > 0}" class="badge badge-status-inactive" th:text="${lowStockCount}">0</span>
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link active" th:href="@{/reports/}">
+                            <i class="bi bi-bar-chart"></i> Reports
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar" th:text="${#strings.substring(#authentication.name, 0, 1)}">U</div>
+                    <div>
+                        <div class="user-name" th:text="${#authentication.name}">Username</div>
+                        <div class="user-role">Staff</div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Navbar -->
+            <nav class="top-navbar">
+                <div class="navbar-title">Reports</div>
+                <div class="navbar-right">
+                    <div class="navbar-date" id="currentDate"></div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="username-display" th:text="${#authentication.name}">User</span>
+                        <span class="badge" th:classappend="${#authorization.expression('hasRole(''ADMIN'')') ? 'bg-danger' : (#authorization.expression('hasRole(''MANAGER'')') ? 'bg-warning' : 'bg-primary')}" th:text="${#authorization.expression('hasRole(''ADMIN'')') ? 'ADMIN' : (#authorization.expression('hasRole(''MANAGER'')') ? 'MANAGER' : 'STAFF')}">ROLE</span>
+                    </div>
+                    <form th:action="@{/logout}" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-box-arrow-right"></i> Logout
+                        </button>
+                    </form>
+                </div>
+            </nav>
+
+            <!-- Page Content -->
+            <div class="page-content">
+                <h2 class="page-title mb-1">Reports & Analytics</h2>
+                <p class="page-subtitle mb-4">Export and analyze your store data.</p>
+
+                <div class="row g-4">
+                    <!-- Sales Report -->
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-header pb-0 border-0 bg-transparent">
+                                <h5 class="card-title fw-bold" style="color: var(--accent-success);"><i class="bi bi-cart-check me-2"></i>Sales Report</h5>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-secondary-custom">Export a complete history of all sales transactions, including items sold, totals, and related user information to CSV format.</p>
+                                <a th:href="@{/sales/report/export}" class="btn btn-success mt-3">
+                                    <i class="bi bi-download me-2"></i> Export Sales CSV
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Purchases Report -->
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-header pb-0 border-0 bg-transparent">
+                                <h5 class="card-title fw-bold" style="color: var(--accent-warning);"><i class="bi bi-bag-check me-2"></i>Purchases Report</h5>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-secondary-custom">Generate a downloadable CSV file containing all purchase orders, supplier interactions, and restock histories.</p>
+                                <a th:href="@{/purchases/report/export}" class="btn btn-warning mt-3">
+                                    <i class="bi bi-download me-2"></i> Export Purchases CSV
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Inventory Summary -->
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-header pb-0 border-0 bg-transparent">
+                                <h5 class="card-title fw-bold" style="color: var(--accent-primary);"><i class="bi bi-box-seam me-2"></i>Inventory Summary</h5>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-secondary-custom">View a complete list of all currently stocked items, separated by category and supplier, with exact quantity metrics.</p>
+                                <a th:href="@{/products/}" class="btn btn-primary mt-3">
+                                    <i class="bi bi-list-ul me-2"></i> View Inventory
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stock Alerts -->
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-header pb-0 border-0 bg-transparent">
+                                <h5 class="card-title fw-bold" style="color: var(--accent-danger);"><i class="bi bi-exclamation-triangle me-2"></i>Stock Alerts</h5>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-secondary-custom">Identify products that have fallen below their minimum stock threshold and require immediate purchase orders.</p>
+                                <div class="mb-3 mt-2">
+                                    <span class="badge badge-status-inactive fs-6" th:text="${lowStockCount ?: 0} + ' products low on stock'">0 products low on stock</span>
+                                </div>
+                                <a th:href="@{/stock/alerts}" class="btn btn-danger">
+                                    <i class="bi bi-eye me-2"></i> Review Alerts
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-US', {
+            weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'
+        });
+    </script>
+</body>
+</html>

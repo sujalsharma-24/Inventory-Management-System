@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle != null ? pageTitle + ' - IMS' : 'IMS'}">IMS</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5.3 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="layout-wrapper">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-logo">
+                <h4><i class="bi bi-box-seam"></i> IMS<span class="accent-dot">.</span></h4>
+            </div>
+
+            <div class="sidebar-nav">
+                <div class="sidebar-section-label">Main Menu</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" th:href="@{/dashboard}" th:classappend="${#httpServletRequest.requestURI == '/dashboard' or #httpServletRequest.requestURI == ''} ? 'active' : ''">
+                            <i class="bi bi-grid"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" th:href="@{/products/}" th:classappend="${#httpServletRequest.requestURI.startsWith('/products')} ? 'active' : ''">
+                            <i class="bi bi-box"></i> Products
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" th:href="@{/categories/}" th:classappend="${#httpServletRequest.requestURI.startsWith('/categories')} ? 'active' : ''">
+                            <i class="bi bi-tags"></i> Categories
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" th:href="@{/suppliers/}" th:classappend="${#httpServletRequest.requestURI.startsWith('/suppliers')} ? 'active' : ''">
+                            <i class="bi bi-truck"></i> Suppliers
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="sidebar-section-label">Transactions</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" th:href="@{/sales/}" th:classappend="${#httpServletRequest.requestURI.startsWith('/sales')} ? 'active' : ''">
+                            <i class="bi bi-cart-plus"></i> Sales
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" th:href="@{/purchases/}" th:classappend="${#httpServletRequest.requestURI.startsWith('/purchases')} ? 'active' : ''">
+                            <i class="bi bi-bag"></i> Purchases
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="sidebar-section-label">Monitoring</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" th:href="@{/stock/alerts}" th:classappend="${#httpServletRequest.requestURI == '/stock/alerts'} ? 'active' : ''">
+                            <i class="bi bi-bell"></i> Stock Alerts
+                            <span th:if="${lowStockCount != null and lowStockCount > 0}" class="badge badge-status-inactive" th:text="${lowStockCount}">0</span>
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" th:href="@{/reports/}" th:classappend="${#httpServletRequest.requestURI.startsWith('/reports')} ? 'active' : ''">
+                            <i class="bi bi-bar-chart"></i> Reports
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="sidebar-section-label" sec:authorize="hasRole('ADMIN')">Admin</div>
+                <ul class="nav flex-column" sec:authorize="hasRole('ADMIN')">
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" th:href="@{/admin/users/}" th:classappend="${#httpServletRequest.requestURI.startsWith('/admin/users')} ? 'active' : ''">
+                            <i class="bi bi-people"></i> Users
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar" th:text="${#strings.substring(#authentication.name, 0, 1)}">U</div>
+                    <div>
+                        <div class="user-name" th:text="${#authentication.name}">Username</div>
+                        <div class="user-role" sec:authorize="hasRole('ADMIN')">Administrator</div>
+                        <div class="user-role" sec:authorize="hasRole('MANAGER')">Manager</div>
+                        <div class="user-role" sec:authorize="!hasAnyRole('ADMIN', 'MANAGER')">Staff</div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Navbar -->
+            <nav class="top-navbar">
+                <div class="navbar-title" th:text="${pageTitle != null ? pageTitle : 'Dashboard'}">Page Title</div>
+                <div class="navbar-right">
+                    <div class="navbar-date" id="currentDate"></div>
+                    <div class="role-badge" sec:authorize="hasRole('ADMIN')">Admin</div>
+                    <div class="role-badge" sec:authorize="hasRole('MANAGER')">Manager</div>
+                    <div class="role-badge" sec:authorize="!hasAnyRole('ADMIN', 'MANAGER')">Staff</div>
+                    <span class="username-display" th:text="${#authentication.name}">User</span>
+                    <form th:action="@{/logout}" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-box-arrow-right"></i> Logout
+                        </button>
+                    </form>
+                </div>
+            </nav>
+
+            <!-- Page Content -->
+            <div class="page-content" th:include="__${content}__">
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Page-specific scripts -->
+    <th:block th:if="${script != null}">
+        <script th:src="@{/js/{script}(script=${script})}"></script>
+    </th:block>
+
+    <script>
+        // Display current date in navbar
+        document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-US', {
+            weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'
+        });
+    </script>
+</body>
+</html>

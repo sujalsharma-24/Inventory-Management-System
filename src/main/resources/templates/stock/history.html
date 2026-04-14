@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock History - IMS</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5.3 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="layout-wrapper">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-logo">
+                <h4><i class="bi bi-box-seam"></i> IMS<span class="accent-dot">.</span></h4>
+            </div>
+
+            <div class="sidebar-nav">
+                <div class="sidebar-section-label">Main Menu</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" th:href="@{/dashboard}">
+                            <i class="bi bi-grid"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" th:href="@{/products/}">
+                            <i class="bi bi-box"></i> Products
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" th:href="@{/suppliers/}">
+                            <i class="bi bi-truck"></i> Suppliers
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="sidebar-section-label">Transactions</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" th:href="@{/sales/}">
+                            <i class="bi bi-cart-plus"></i> Sales
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" th:href="@{/purchases/}">
+                            <i class="bi bi-bag"></i> Purchases
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="sidebar-section-label">Monitoring</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item mb-2">
+                        <a class="nav-link active" th:href="@{/stock/alerts}">
+                            <i class="bi bi-bell"></i> Stock Alerts
+                            <span th:if="${lowStockCount != null and lowStockCount > 0}" class="badge badge-status-inactive" th:text="${lowStockCount}">0</span>
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" th:href="@{/reports/}">
+                            <i class="bi bi-bar-chart"></i> Reports
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar" th:text="${#strings.substring(#authentication.name, 0, 1)}">U</div>
+                    <div>
+                        <div class="user-name" th:text="${#authentication.name}">Username</div>
+                        <div class="user-role">Staff</div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Navbar -->
+            <nav class="top-navbar">
+                <div class="navbar-title">Stock History</div>
+                <div class="navbar-right">
+                    <div class="navbar-date" id="currentDate"></div>
+                    <span class="username-display" th:text="${#authentication.name}">User</span>
+                    <form th:action="@{/logout}" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-box-arrow-right"></i> Logout
+                        </button>
+                    </form>
+                </div>
+            </nav>
+
+            <!-- Page Content -->
+            <div class="page-content">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <a th:href="@{/stock/alerts}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i>
+                    </a>
+                    <div>
+                        <h2 class="page-title mb-0">Stock History</h2>
+                    </div>
+                </div>
+
+                <!-- Product Info Card -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0" th:text="${product.productName}">Product Name</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <p class="text-muted-custom mb-1">SKU</p>
+                                <p class="fw-medium" th:text="${product.sku}">SKU</p>
+                            </div>
+                            <div class="col-md-3">
+                                <p class="text-muted-custom mb-1">Current Stock</p>
+                                <p class="fw-medium" th:text="${product.quantityInStock}">0</p>
+                            </div>
+                            <div class="col-md-3">
+                                <p class="text-muted-custom mb-1">Min Threshold</p>
+                                <p class="fw-medium" th:text="${product.minStockThreshold}">10</p>
+                            </div>
+                            <div class="col-md-3">
+                                <p class="text-muted-custom mb-1">Status</p>
+                                <span th:if="${product.quantityInStock <= product.minStockThreshold}" class="badge badge-status-inactive">Low Stock</span>
+                                <span th:unless="${product.quantityInStock <= product.minStockThreshold}" class="badge badge-status-active">In Stock</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- History Timeline -->
+                <h4 class="section-title">Change History</h4>
+                <div class="card">
+                    <div class="card-body p-0">
+                        <div th:each="log : ${history}" class="timeline-item">
+                            <div class="timeline-icon" th:classappend="${log.changeType == 'PURCHASE' ? 'purchase' : (log.changeType == 'SALE' ? 'sale' : 'adjustment')}">
+                                <i th:class="${log.changeType == 'PURCHASE' ? 'bi bi-arrow-up' : (log.changeType == 'SALE' ? 'bi bi-arrow-down' : 'bi bi-arrow-left-right')}"></i>
+                            </div>
+                            <div class="timeline-content">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <div class="timeline-title">
+                                            <span th:classappend="${log.changeType == 'PURCHASE' ? 'text-success-custom' : (log.changeType == 'SALE' ? 'text-danger-custom' : 'text-warning-custom')}"
+                                                  th:text="${log.changeType == 'PURCHASE' ? '+' : (log.changeType == 'SALE' ? '-' : '')} + ${log.quantityChanged}">
+                                            </span>
+                                            <span class="text-secondary-custom ms-2" th:text="${log.changeType}">Type</span>
+                                        </div>
+                                        <div class="timeline-meta" th:text="${log.reason}">Reason</div>
+                                        <div class="timeline-meta" th:text="${#temporals.format(log.changedAt, 'yyyy-MM-dd HH:mm:ss')}">Date</div>
+                                    </div>
+                                    <div class="text-end">
+                                        <div class="timeline-meta">By: <span th:text="${log.user?.username}">User</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div th:if="${#lists.isEmpty(history)}" class="empty-state">
+                            <i class="bi bi-clock-history"></i>
+                            <h5>No history found</h5>
+                            <p>Stock changes will appear here.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <a th:href="@{/stock/alerts}" class="btn btn-secondary mt-4">
+                    <i class="bi bi-arrow-left"></i> Back to Alerts
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-US', {
+            weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'
+        });
+    </script>
+</body>
+</html>

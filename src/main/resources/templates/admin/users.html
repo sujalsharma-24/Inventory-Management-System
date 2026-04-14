@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Users - IMS</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5.3 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="layout-wrapper">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-logo">
+                <h4><i class="bi bi-box-seam"></i> IMS<span class="accent-dot">.</span></h4>
+            </div>
+
+            <div class="sidebar-nav">
+                <div class="sidebar-section-label">Main Menu</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" th:href="@{/dashboard}">
+                            <i class="bi bi-grid"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" th:href="@{/products/}">
+                            <i class="bi bi-box"></i> Products
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" th:href="@{/suppliers/}">
+                            <i class="bi bi-truck"></i> Suppliers
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="sidebar-section-label">Transactions</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" th:href="@{/sales/}">
+                            <i class="bi bi-cart-plus"></i> Sales
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" th:href="@{/purchases/}">
+                            <i class="bi bi-bag"></i> Purchases
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="sidebar-section-label">Monitoring</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" th:href="@{/stock/alerts}">
+                            <i class="bi bi-bell"></i> Stock Alerts
+                            <span th:if="${lowStockCount != null and lowStockCount > 0}" class="badge badge-status-inactive" th:text="${lowStockCount}">0</span>
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" th:href="@{/reports/}">
+                            <i class="bi bi-bar-chart"></i> Reports
+                        </a>
+                    </li>
+                </ul>
+                
+                <div class="sidebar-section-label" th:if="${#authorization.expression('hasRole(''ADMIN'')')}">Admin</div>
+                <ul class="nav flex-column" th:if="${#authorization.expression('hasRole(''ADMIN'')')}">
+                    <li class="nav-item mb-2">
+                        <a class="nav-link active" th:href="@{/admin/users/}">
+                            <i class="bi bi-people"></i> Users
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar" th:text="${#strings.substring(#authentication.name, 0, 1)}">U</div>
+                    <div>
+                        <div class="user-name" th:text="${#authentication.name}">Username</div>
+                        <div class="user-role" th:text="${#authorization.expression('hasRole(''ADMIN'')') ? 'Admin' : 'Staff'}">Staff</div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Navbar -->
+            <nav class="top-navbar">
+                <div class="navbar-title">User Management</div>
+                <div class="navbar-right">
+                    <div class="navbar-date" id="currentDate"></div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="username-display" th:text="${#authentication.name}">User</span>
+                        <span class="badge bg-danger">ADMIN</span>
+                    </div>
+                    <form th:action="@{/logout}" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-box-arrow-right"></i> Logout
+                        </button>
+                    </form>
+                </div>
+            </nav>
+
+            <!-- Page Content -->
+            <div class="page-content">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2 class="page-title">Users</h2>
+                        <p class="page-subtitle mb-0">Manage system access and roles</p>
+                    </div>
+                    <a th:href="@{/admin/users/new}" class="btn btn-primary">
+                        <i class="bi bi-person-plus"></i> Add User
+                    </a>
+                </div>
+
+                <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+                <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+                <!-- Users Table -->
+                <div class="table-card">
+                    <div class="table-responsive">
+                        <table class="table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Username</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Created At</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="user : ${users}">
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="user-avatar" style="width: 32px; height: 32px; font-size: 14px;" th:text="${#strings.substring(user.username, 0, 1)}">U</div>
+                                            <span class="fw-medium text-white" th:text="${user.username}">Username</span>
+                                        </div>
+                                    </td>
+                                    <td class="text-secondary-custom" th:text="${user.email}">Email</td>
+                                    <td>
+                                        <span class="badge" th:classappend="${user.role == 'ADMIN' ? 'badge-status-inactive' : (user.role == 'MANAGER' ? 'badge-status-pending' : 'badge-status-active')}" th:text="${user.role}">Role</span>
+                                    </td>
+                                    <td>
+                                        <span th:if="${user.isActive}" class="badge badge-status-completed"><i class="bi bi-check-circle me-1"></i>Active</span>
+                                        <span th:unless="${user.isActive}" class="badge bg-secondary"><i class="bi bi-dash-circle me-1"></i>Inactive</span>
+                                    </td>
+                                    <td class="text-muted-custom" th:text="${#temporals.format(user.createdAt, 'MMM dd, yyyy')}">Date</td>
+                                    <td class="text-end">
+                                        <div class="d-flex justify-content-end gap-2">
+                                            <a th:href="@{/admin/users/edit/{id}(id=${user.userId})}" class="btn btn-sm btn-secondary" title="Edit User">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <form th:if="${user.isActive}" th:action="@{/admin/users/deactivate/{id}(id=${user.userId})}" method="post" class="d-inline">
+                                                <button type="submit" class="btn btn-sm btn-danger" title="Deactivate User" onclick="return confirm('Are you sure you want to deactivate this user?')">
+                                                    <i class="bi bi-slash-circle"></i>
+                                                </button>
+                                            </form>
+                                            <form th:unless="${user.isActive}" th:action="@{/admin/users/activate/{id}(id=${user.userId})}" method="post" class="d-inline">
+                                                <button type="submit" class="btn btn-sm btn-success" title="Activate User">
+                                                    <i class="bi bi-check-circle"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(users)}">
+                                    <td colspan="6">
+                                        <div class="empty-state">
+                                            <i class="bi bi-people"></i>
+                                            <h5>No users found</h5>
+                                            <p>Add a user to grant access to the system.</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-US', {
+            weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'
+        });
+    </script>
+</body>
+</html>

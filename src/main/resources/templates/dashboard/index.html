@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - IMS</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5.3 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="layout-wrapper">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-logo">
+                <h4><i class="bi bi-box-seam"></i> IMS<span class="accent-dot">.</span></h4>
+            </div>
+
+            <div class="sidebar-nav">
+                <div class="sidebar-section-label">Main Menu</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item mb-2">
+                        <a class="nav-link active" th:href="@{/dashboard}">
+                            <i class="bi bi-grid"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" th:href="@{/products/}">
+                            <i class="bi bi-box"></i> Products
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" th:href="@{/categories/}">
+                            <i class="bi bi-tags"></i> Categories
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" th:href="@{/suppliers/}">
+                            <i class="bi bi-truck"></i> Suppliers
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="sidebar-section-label">Transactions</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" th:href="@{/sales/}">
+                            <i class="bi bi-cart-plus"></i> Sales
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" th:href="@{/purchases/}">
+                            <i class="bi bi-bag"></i> Purchases
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="sidebar-section-label">Monitoring</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" th:href="@{/stock/alerts}">
+                            <i class="bi bi-bell"></i> Stock Alerts
+                            <span th:if="${lowStockCount != null and lowStockCount > 0}" class="badge badge-status-inactive" th:text="${lowStockCount}">0</span>
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" th:href="@{/reports/}">
+                            <i class="bi bi-bar-chart"></i> Reports
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="sidebar-section-label" sec:authorize="hasRole('ADMIN')">Admin</div>
+                <ul class="nav flex-column" sec:authorize="hasRole('ADMIN')">
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" th:href="@{/admin/users/}">
+                            <i class="bi bi-people"></i> Users
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar" th:text="${#strings.substring(#authentication.name, 0, 1)}">U</div>
+                    <div>
+                        <div class="user-name" th:text="${#authentication.name}">Username</div>
+                        <div class="user-role">Staff</div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Navbar -->
+            <nav class="top-navbar">
+                <div class="navbar-title">Dashboard</div>
+                <div class="navbar-right">
+                    <div class="navbar-date" id="currentDate"></div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="username-display" th:text="${#authentication.name}">User</span>
+                        <span class="badge" th:classappend="${#authorization.expression('hasRole(''ADMIN'')') ? 'bg-danger' : (#authorization.expression('hasRole(''MANAGER'')') ? 'bg-warning' : 'bg-primary')}" th:text="${#authorization.expression('hasRole(''ADMIN'')') ? 'ADMIN' : (#authorization.expression('hasRole(''MANAGER'')') ? 'MANAGER' : 'STAFF')}">ROLE</span>
+                    </div>
+                    <form th:action="@{/logout}" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-box-arrow-right"></i> Logout
+                        </button>
+                    </form>
+                </div>
+            </nav>
+
+            <!-- Page Content -->
+            <div class="page-content">
+                <!-- Greeting -->
+                <h2 class="page-title">Hello, <span th:text="${#authentication.name}">User</span>!</h2>
+                <p class="page-subtitle">Here's what's happening in your store today.</p>
+
+                <!-- KPI Stat Cards -->
+                <div class="row mb-4 g-4">
+                    <!-- Total Products -->
+                    <div class="col-lg-2 col-md-6">
+                        <div class="stat-card">
+                            <div class="stat-card-header">
+                                <div class="stat-icon primary">
+                                    <i class="bi bi-box"></i>
+                                </div>
+                            </div>
+                            <div class="stat-value primary" th:text="${totalProducts}">0</div>
+                            <div class="stat-label">Total Products</div>
+                        </div>
+                    </div>
+
+                    <!-- Low Stock -->
+                    <div class="col-lg-2 col-md-6">
+                        <div class="stat-card">
+                            <div class="stat-card-header">
+                                <div class="stat-icon danger">
+                                    <i class="bi bi-exclamation-triangle"></i>
+                                </div>
+                            </div>
+                            <div class="stat-value danger" th:text="${lowStockCount}">0</div>
+                            <div class="stat-label">Low Stock Alerts</div>
+                        </div>
+                    </div>
+
+                    <!-- Today's Sales -->
+                    <div class="col-lg-2 col-md-6">
+                        <div class="stat-card">
+                            <div class="stat-card-header">
+                                <div class="stat-icon success">
+                                    <i class="bi bi-currency-dollar"></i>
+                                </div>
+                            </div>
+                            <div class="stat-value success" th:text="${'$' + #numbers.formatDecimal(todaySales, 1, 2)}">$0.00</div>
+                            <div class="stat-label">Today's Sales</div>
+                        </div>
+                    </div>
+
+                    <!-- Active Suppliers -->
+                    <div class="col-lg-2 col-md-6">
+                        <div class="stat-card">
+                            <div class="stat-card-header">
+                                <div class="stat-icon cyan">
+                                    <i class="bi bi-truck"></i>
+                                </div>
+                            </div>
+                            <div class="stat-value" th:text="${activeSuppliers}">0</div>
+                            <div class="stat-label">Active Suppliers</div>
+                        </div>
+                    </div>
+
+                    <!-- Total Inventory Value -->
+                    <div class="col-lg-2 col-md-6">
+                        <div class="stat-card">
+                            <div class="stat-card-header">
+                                <div class="stat-icon purple">
+                                    <i class="bi bi-cash-stack"></i>
+                                </div>
+                            </div>
+                            <div class="stat-value" style="color: #8b5cf6;" th:text="${'$' + #numbers.formatDecimal(totalInventoryValue, 1, 2)}">$0.00</div>
+                            <div class="stat-label">Inventory Value</div>
+                        </div>
+                    </div>
+
+                    <!-- Low Stock Value -->
+                    <div class="col-lg-2 col-md-6">
+                        <div class="stat-card">
+                            <div class="stat-card-header">
+                                <div class="stat-icon orange">
+                                    <i class="bi bi-graph-down"></i>
+                                </div>
+                            </div>
+                            <div class="stat-value" style="color: #f59e0b;" th:text="${'$' + #numbers.formatDecimal(lowStockValue, 1, 2)}">$0.00</div>
+                            <div class="stat-label">Reorder Value</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <h4 class="section-title">Quick Actions</h4>
+                <div class="quick-actions mb-4">
+                    <a th:href="@{/products/new}" class="quick-action-btn btn-primary">
+                        <i class="bi bi-plus-circle"></i> New Product
+                    </a>
+                    <a th:href="@{/sales/new}" class="quick-action-btn btn-success">
+                        <i class="bi bi-cart-plus"></i> New Sale
+                    </a>
+                    <a th:href="@{/purchases/new}" class="quick-action-btn btn-warning">
+                        <i class="bi bi-bag"></i> New Purchase
+                    </a>
+                    <a th:href="@{/stock/alerts}" class="quick-action-btn btn-danger">
+                        <i class="bi bi-exclamation-triangle"></i> Stock Alerts
+                    </a>
+                    <a th:href="@{/reports/}" class="quick-action-btn" style="background: rgba(139,92,246,0.15); color: #8b5cf6; border: 1px solid rgba(139,92,246,0.3);">
+                        <i class="bi bi-bar-chart"></i> Reports
+                    </a>
+                </div>
+
+                <!-- Recent Transactions -->
+                <div class="d-flex justify-content-between align-items-center mt-5 mb-3">
+                    <h4 class="section-title mb-0">Recent Transactions</h4>
+                    <a th:href="@{/sales/}" class="btn btn-sm btn-outline-secondary">View All <i class="bi bi-arrow-right ms-1"></i></a>
+                </div>
+                
+                <div class="table-card">
+                    <div class="table-responsive">
+                        <table class="table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Date</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="sale : ${recentSales}">
+                                    <td><span class="text-secondary-custom">#</span><span th:text="${sale.saleId}">ID</span></td>
+                                    <td th:text="${#temporals.format(sale.saleDate, 'MMM dd, HH:mm')}">Date</td>
+                                    <td><span class="text-success-custom fw-medium" th:text="${'$' + #numbers.formatDecimal(sale.totalAmount, 1, 2)}">$0.00</span></td>
+                                    <td><span class="badge badge-status-completed" th:text="${sale.status}">Status</span></td>
+                                    <td>
+                                        <a th:href="@{/sales/{id}(id=${sale.saleId})}" class="btn btn-sm btn-secondary" title="View Details">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(recentSales)}">
+                                    <td colspan="5" class="text-center py-4 text-muted-custom">No recent transactions found.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-US', {
+            weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'
+        });
+    </script>
+</body>
+</html>
